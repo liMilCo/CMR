@@ -22,7 +22,7 @@
 <b>
 
 ما در آدرس 
-<a href="https://cmr.tvt1.ir/" target="_blank">cmr.tvt1.ir</a>
+<a href="https://cmr.limil.ir/" target="_blank">CMR.liMil.ir</a>
  فرمت تعدادی از شرکت ها را آماده کردیم که می توانید به رایگان استفاده کنید.
  
 و برای استفاده شخصی می توانید به آدرس 
@@ -43,7 +43,7 @@
 
 <div align="center">
 
-  [![Downloads](https://img.shields.io/badge/CMR_Print-Premium-green)](https://cmr.tvt1.ir/) 
+  [![Downloads](https://img.shields.io/badge/CMR_Print-Premium-green)](https://cmr.limil.ir/) 
   [![Downloads](https://img.shields.io/badge/CMR_Print-Simple-red?logo=github)](https://limilco.github.io/CMR/)
   [![Last Version](https://img.shields.io/github/v/release/liMilCo/CMR?label=Download)](https://github.com/liMilCo/CMR/releases/latest)
   [![GitHub License](https://img.shields.io/github/license/liMilCo/CMR)](LICENSE)
