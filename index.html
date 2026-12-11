@@ -4,6 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CMR Printer</title>
+<link rel="icon" href="/favicon.png">
+<!-- Primary SEO Meta Tags -->
+<meta name="description" content="Align and print shipment data directly onto pre-printed A4 or Letter CMR consignment notes from your browser. Free online CMR template tool with millimeter X/Y positioning." />
+<meta name="keywords" content="CMR printer, print on pre-printed CMR form, free CMR software online, پرینت سیمر, چاپ سیمر, چاپ بارنامه" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://cmr.limil.ir" />
+
+<!-- Open Graph / Social Sharing -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cmr.limil.ir" />
+<meta property="og:title" content="CMR Printer | چاپ آنلاین سیمر" />
+<meta property="og:description" content="Free browser-based tool to calibrate and print shipment details onto pre-printed CMR consignment notes. 100% private—data stays in your browser. تنظیم و چاپ دقیق اطلاعات روی سیمر CMR بدون نیاز به نصب" />
+<meta property="og:image" content="https://cmr.limil.ir/mockup.png" />
+
+<!-- Structured Data (JSON-LD) for Google Rich Results -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CMR Printer -  | چاپ آنلاین بارنامه",
+  "url": "https://cmr.limil.ir",
+  "description": "Free web-based tool to align and print shipment data onto pre-printed A4 and Letter CMR consignment note forms with millimeter precision. ابزار رایگان تحت وب برای تنظیم میلی‌متری و چاپ اطلاعات روی سیمر CMR",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "All",
+  "browserRequirements": "Requires JavaScript. Works in Chrome, Firefox, Edge, and Safari.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Millimeter-precision X/Y field alignment",
+    "Background blank CMR photo guide overlay",
+    "Multi-company template profiles",
+    "A4 and Letter page size support",
+    "Local browser storage with JSON export and import"
+  ]
+}
+</script>
+
 <style>
 :root{--bg:#eef0f2;--panel:#fff;--ink:#1b2430;--mute:#667085;--line:#d5dae1;--accent:#1f4fd8;--accent-ink:#fff;--warn:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#14181e;--panel:#1d232c;--ink:#e8ecf1;--mute:#9aa4b2;--line:#323b47;--accent:#6f94ff;--accent-ink:#0b1220;--warn:#ff8a80}}
@@ -11,6 +51,12 @@
 select,select option{background-color:var(--panel);color:var(--ink)}
 :root{--pw:210mm;--ph:297mm}
 *{box-sizing:border-box}
+#floatBar{display:none;position:sticky;top:0;z-index:5;gap:8px;align-items:center;padding:6px 0 10px;background:var(--bg)}
+#floatBar button{padding:8px 14px}
+#floatBar select{width:auto;min-width:160px;max-width:260px;padding:8px 10px;background:var(--panel)}
+body.menu-hidden #app{grid-template-columns:1fr}
+body.menu-hidden #side{display:none}
+body.menu-hidden #floatBar{display:flex}
 html,body{margin:0}
 body{font:14px/1.4 "Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 #app{display:grid;grid-template-columns:420px 1fr;min-height:100vh}
@@ -26,8 +72,9 @@ input,textarea,select{width:100%;font:inherit;color:var(--ink);background:transp
 .tp input[type=number]{width:60px;padding:3px 6px}
 .tp input[type=checkbox]{width:auto;margin:0}
 .tp label{flex:none;display:flex;align-items:center;gap:4px;margin:0;color:var(--ink)}
-#in_weight,#in_reserv{border-color: #d9480f;background: rgb(99 99 99 / 70%)}
-textarea{resize:vertical;font-family:inherit}
+#in_weight,#in_reserv{border-color: #d9480f;background: rgb(63 41 41 / 75%)}
+#in_stat,#in_volume{border-color: #d9480f}
+textarea{resize:vertical;font-family:inherit;background: rgb(51 62 79 / 75%)}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:6px 10px}
 button:hover{border-color:var(--accent)}
@@ -55,8 +102,11 @@ button.danger{color:var(--warn)}
 #sheet{position:relative;width:var(--pw);height:calc(var(--ph) - .5mm);background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25);overflow:hidden;color:#000}
 #bg{position:absolute;inset:0;background-size:215mm auto;background-repeat:no-repeat;opacity:.45;background-position: -5mm 0mm;}
 #layer{position:absolute;left:0;top:0;width:var(--pw);height:var(--ph)}
-.f{position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Tahoma,Arial,sans-serif;color:#000}
+.f{position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Calibri,Tahoma,Arial;color:#000}
 .edit .f{outline:1px dashed rgba(31,79,216,.7);background:rgba(31,79,216,.07);cursor:move;min-height:4mm;touch-action:none}
+.f.ed{min-height:4mm;cursor:text}
+.f.ed:hover{outline:1px dashed rgba(31,79,216,.6);background:rgba(31,79,216,.06)}
+.f.ed:focus{outline:2px solid var(--accent);background:rgba(31,79,216,.08)}
 .edit .f.sel{outline:2px solid #d9480f;background:rgba(217,72,15,.12)}
 .edit .f::before{content:attr(data-n);position:absolute;left:0;top:-3.2mm;font:7pt Arial;color:#1f4fd8;white-space:nowrap}
 
@@ -67,13 +117,14 @@ button.danger{color:var(--warn)}
 @media print{
   @page{margin:0}
   html,body{background:#fff}
-  #side,#toast{display:none!important}
+  #side,#toast,#floatBar{display:none!important}
   #app{display:block}
   #stage{padding:0;overflow:visible;max-height:none;position:static}
   #sheetWrap{transform:none!important}
   #sheetBox{width:auto;height:auto}
   #sheet{box-shadow:none;width:var(--pw);height:calc(var(--ph) - 1mm)}
   #bg{display:none}
+  .f.ed,.f.ed:hover,.f.ed:focus{outline:none!important;background:none!important}
   .edit .f{outline:none!important;background:none!important}
   .edit .f::before{display:none}
 }
@@ -82,7 +133,8 @@ button.danger{color:var(--warn)}
 <body>
 <div id="app">
   <aside id="side">
-    <h1>CMR Printer</h1>
+    <h1>CMR Printer - <a href="https://github.com/liMilCo/CMR" target="_blank">[Guide]</a></h1>
+    <button id="hideBtn" title="Hide this menu to get more room for the preview">« Hide menu</button>
 
     <label for="profile">Company / CMR form</label>
     <div class="row">
@@ -155,6 +207,7 @@ button.danger{color:var(--warn)}
   </aside>
 
   <main id="stage">
+    <div id="floatBar"><button id="showBtn">☰ Show menu</button><select id="profile2" title="Company / CMR form" aria-label="Company / CMR form"></select><button class="primary" id="printBtn2">Print on CMR (By liMil)</button></div>
     <div id="sheetBox"><div id="sheetWrap">
       <div id="sheet"><div id="bg"></div><div id="layer"></div></div>
     </div></div>
@@ -167,18 +220,18 @@ const KEY = 'cmrPrinter.v1';
 /* x,y,w in mm on A4 (before the company's top/left offset) */
 const FIELDS = [
   {k:'sender',   n:'1 Sender',                    x:13,  y:20,  w:92, rows:4},
-  {k:'consignee',n:'2 Consignee',                 x:13,  y:48,  w:92, rows:4},
-  {k:'delivery', n:'3 Place of delivery',         x:13,  y:75,  w:92, rows:2},
-  {k:'taking',   n:'4 Place & date of taking over  ({date} = automatic date)',x:13, y:90, w:92, rows:2},
-  {k:'docs',     n:'5 Documents attached',        x:13,  y:107, w:92, rows:3},
-  {k:'goods',    n:'6-9 Marks, packages, packing, goods', x:11, y:140, w:117, rows:8,bold:true, align:'center'},
-  {k:'stat',     n:'10 Statistical number',       x:130, y:140, w:22, rows:1, align:'center'},
-  {k:'weight',   n:'11 Gross weight (kg)',        x:154, y:140, w:22, rows:1, bold:true, align:'center'},
-  {k:'volume',   n:'12 Volume (m3)',              x:178, y:140, w:25, rows:1, align:'center'},
-  {k:'instr',    n:"13 Sender's instruction",     x:12,  y:215, w:88, rows:4},
-  {k:'reserv',   n:'18 Carrier reservations',     x:116, y:95, w:90,rows:3},
-  {k:'estPlace', n:'21 Established in',           x:29, y:235,w:38, rows:1},
-  {k:'estDate',  n:'21 Date  ({date} = automatic date)',                     x:75, y:235,w:30, rows:1}
+  {k:'consignee',n:'2 Consignee',                 x:13,  y:49,  w:92, rows:4},
+  {k:'delivery', n:'3 Place of delivery',         x:13,  y:78,  w:92, rows:2},
+  {k:'taking',   n:'4 Place & date of taking over  ({date} = automatic date)',x:13, y:96, w:92, rows:2},
+  {k:'docs',     n:'5 Documents attached',        x:13,  y:118, w:92, rows:3},
+  {k:'goods',    n:'6-9 Marks, packages, packing, goods', x:11, y:144, w:111, rows:8,bold:true, align:'center'},
+  {k:'stat',     n:'10 Statistical number',       x:126, y:146, w:22, rows:1, align:'center'},
+  {k:'weight',   n:'11 Gross weight (kg)',        x:151, y:146, w:22, rows:1, bold:true, align:'center'},
+  {k:'volume',   n:'12 Volume (m3)',              x:175, y:146, w:25, rows:1, align:'center'},
+  {k:'instr',    n:"13 Sender's instruction",     x:12,  y:206, w:88, rows:4},
+  {k:'reserv',   n:'18 Carrier reservations',     x:111, y:103, w:90,rows:3},
+  {k:'estPlace', n:'21 Established in',           x:29, y:252,w:38, rows:1},
+  {k:'estDate',  n:'21 Date  ({date} = automatic date)',                     x:75, y:252,w:30, rows:1}
 ];
 const SAMPLE = {
   sender:"SENDER COMPANEY LLC\nAstrakhan, Russia",
@@ -193,13 +246,14 @@ const SAMPLE = {
 };
 
 const FONTS = {
+  'Calibri':'Calibri,Carlito,Arial,sans-serif',
   'Tahoma':'Tahoma,Arial,sans-serif',
   'Arial':'Arial,Helvetica,sans-serif',
   'Times New Roman':"'Times New Roman',Times,serif",
   'Courier New':"'Courier New',Courier,monospace",
-  'Calibri':'Calibri,Carlito,Arial,sans-serif',
   'Verdana':'Verdana,Geneva,sans-serif',
-  'B Nazanin (Persian)':"'B Nazanin',Tahoma,Arial,sans-serif"
+  'B Nazanin (Persian)':"'B Nazanin',sans-serif,Tahoma,Arial",
+  'B Titr (Persian)':"'B Titr',Tahoma,Arial,sans-serif"
 };
 const uid = () => Math.random().toString(36).slice(2,9);
 const PAGES = {A4:{w:210,h:297}, Letter:{w:215.9,h:279.4}};
@@ -213,7 +267,7 @@ let S = load();
 function load(){
   try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.profiles && j.current){ migrate(j); hadSaved = true; return j; } }catch(e){}
   const id = uid(); const p = newProfile('Company 1');
-  return {current:id, profiles:{[id]:p}, records:[], data:{...SAMPLE}, font:10, lh:1.15, ff:'Tahoma', page:'A4', fs:{}, dateTok:true};
+  return {current:id, profiles:{[id]:p}, records:[], data:{...SAMPLE}, font:10, lh:1.15, ff:'Calibri', page:'A4', fs:{}, dateTok:true};
 }
 const OLD = ['marks','pkgs','packing','nature'];
 function migrate(j){
@@ -237,7 +291,8 @@ function migrate(j){
   const cp2=j.profiles[j.current]||{};
   if(!(j.font>0)) j.font = cp2.font>0 ? cp2.font : 10;
   if(!(j.lh>0)) j.lh = cp2.lh>0 ? cp2.lh : 1.15;
-  if(!FONTS[j.ff]) j.ff='Tahoma';
+  if(!FONTS[j.ff]) j.ff='Calibri';
+  if(!j.ffSet && j.ff==='Tahoma') j.ff='Calibri';   /* Tahoma was the old default, not a choice */
   if(!PAGES[j.page]) j.page = PAGES[cp2.page] ? cp2.page : 'A4';
   if(!j.fs) j.fs={};
   Object.values(j.profiles).forEach(p=>{ delete p.font; delete p.lh; delete p.page; });
@@ -293,9 +348,12 @@ function buildForm(){
 }
 function fillForm(){ FIELDS.forEach(f=>{ $('#in_'+f.k).value = S.data[f.k]||''; }); }
 function fillProfileSelect(){
-  const s = $('#profile'); s.innerHTML = '';
-  Object.entries(S.profiles).forEach(([id,p])=>{ const o=document.createElement('option'); o.value=id; o.textContent=p.name; s.append(o); });
-  s.value = S.current;
+  const list = Object.entries(S.profiles).sort((x,y)=>x[1].name.localeCompare(y[1].name,undefined,{numeric:true,sensitivity:'base'}));
+  ['#profile','#profile2'].forEach(sel=>{
+    const s = $(sel); s.innerHTML = '';
+    list.forEach(([id,p])=>{ const o=document.createElement('option'); o.value=id; o.textContent=p.name; s.append(o); });
+    s.value = S.current;
+  });
 }
 function fillSettings(){
   const p=P(); $('#offTop').value=p.offTop; $('#offLeft').value=p.offLeft; $('#page').value=PAGES[S.page]?S.page:'A4'; $('#font').value=S.font; $('#lh').value=S.lh; $('#ff').value=S.ff;
@@ -323,6 +381,30 @@ function fmtDate(){
   return (S.dateFmt||'YYYY/MM/DD').replace('YYYY',y).replace('MM',m).replace('DD',d);
 }
 const withDate=t=>(t||'').replace(/\{date\}/gi,fmtDate());
+/* edit the text straight on the preview */
+function bindEdit(d,f){
+  d.contentEditable='plaintext-only';
+  if(d.contentEditable!=='plaintext-only') d.contentEditable='true';
+  d.classList.add('ed'); d.title='Click to edit';
+  const read=()=>(d.contentEditable==='plaintext-only'?d.textContent:d.innerText).replace(/\r/g,'');
+  d.addEventListener('focus',()=>{
+    const raw=S.data[f.k]||'';
+    if(d.textContent!==raw){   /* show {date} instead of the printed date while typing */
+      d.textContent=raw;
+      const r=document.createRange(); r.selectNodeContents(d); r.collapse(false);
+      const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  });
+  d.addEventListener('input',()=>{
+    S.data[f.k]=read(); save();
+    const t=$('#in_'+f.k); if(t) t.value=S.data[f.k];
+  });
+  d.addEventListener('blur',()=>{ d.textContent=withDate(S.data[f.k]); });
+  d.addEventListener('paste',e=>{
+    e.preventDefault();
+    document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));
+  });
+}
 function renderSheet(){
   applyPage();
   const p=P(), layer=$('#layer');
@@ -332,8 +414,9 @@ function renderSheet(){
   FIELDS.forEach(f=>{
     const g=geo(f), d=document.createElement('div');
     d.className='f'+(f.k===selKey?' sel':''); d.dataset.k=f.k; d.dataset.n=f.n; d.dir='auto';
-    d.style.cssText=`left:${g.x}mm;top:${g.y}mm;width:${g.w}mm;font-size:${(S.fs[f.k]&&S.fs[f.k].size)||S.font}pt;line-height:${S.lh};font-family:${FONTS[S.ff]||FONTS.Tahoma};text-align:${f.align||'left'};font-weight:${isBold(f)?'bold':'normal'}`;
+    d.style.cssText=`left:${g.x}mm;top:${g.y}mm;width:${g.w}mm;font-size:${(S.fs[f.k]&&S.fs[f.k].size)||S.font}pt;line-height:${S.lh};font-family:${FONTS[S.ff]||FONTS.Calibri};text-align:${f.align||'left'};font-weight:${isBold(f)?'bold':'normal'}`;
     d.textContent = withDate(S.data[f.k]);
+    if(!editing) bindEdit(d,f);
     layer.append(d);
   });
 }
@@ -378,12 +461,13 @@ $('#sReset').onclick=()=>{ if(selKey){ delete P().pos[selKey]; save(); select(se
 $('#editBtn').onclick=()=>{
   editing=!editing; $('#sheet').classList.toggle('edit',editing);
   $('#editBtn').textContent = editing ? 'Done moving fields' : 'Move fields on preview';
-  if(!editing){ selKey=null; $('#selBox').hidden=true; renderSheet(); }
+  if(!editing){ selKey=null; $('#selBox').hidden=true; }
+  renderSheet();
 };
 
 /* ---------- settings ---------- */
 Object.keys(FONTS).forEach(n=>{ const o=document.createElement('option'); o.value=o.textContent=n; o.style.fontFamily=FONTS[n]; $('#ff').append(o); });
-$('#ff').addEventListener('change',e=>{ S.ff=e.target.value; save(); renderSheet(); });
+$('#ff').addEventListener('change',e=>{ S.ff=e.target.value; S.ffSet=true; save(); renderSheet(); });
 [['font','font'],['lh','lh']].forEach(([id,key])=>{
   $('#'+id).addEventListener('input',()=>{ const v=parseFloat($('#'+id).value); if(isNaN(v)||v<=0) return; S[key]=v; save(); syncPlaceholders(); renderSheet(); });
 });
@@ -393,7 +477,13 @@ $('#page').addEventListener('change',e=>{ S.page=e.target.value; save(); renderS
 });
 
 /* ---------- profiles ---------- */
-$('#profile').onchange=e=>{ S.current=e.target.value; save(); selKey=null; $('#selBox').hidden=true; fillSettings(); fillForm(); renderSheet(); };
+function switchProfile(id){
+  S.current=id; save(); selKey=null; $('#selBox').hidden=true;
+  $('#profile').value=id; $('#profile2').value=id;
+  fillSettings(); fillForm(); renderSheet();
+}
+$('#profile').onchange=e=>switchProfile(e.target.value);
+$('#profile2').onchange=e=>switchProfile(e.target.value);
 $('#pNew').onclick=()=>{
   const name=prompt('Company name for the new CMR form:'); if(!name) return;
   const id=uid(); S.profiles[id]=newProfile(name.trim(),P());
@@ -484,16 +574,26 @@ $('#dFmt').onchange=e=>{ S.dateFmt=e.target.value; save(); renderSheet(); };
 $('#dToday').onclick=()=>{ printDate=todayStr(); $('#pDate').value=printDate; renderSheet(); };
 
 /* ---------- init ---------- */
+/* ---------- show / hide the left menu ---------- */
+function setMenu(hidden){
+  document.body.classList.toggle('menu-hidden',hidden);
+  try{ localStorage.setItem('cmrPrinter.menuHidden',hidden?'1':'0'); }catch(e){}
+  fit();
+}
+$('#hideBtn').onclick=()=>setMenu(true);
+$('#showBtn').onclick=()=>setMenu(false);
+$('#printBtn2').onclick=()=>$('#printBtn').click();
+try{ if(localStorage.getItem('cmrPrinter.menuHidden')==='1') document.body.classList.add('menu-hidden'); }catch(e){}
+
 fillProfileSelect(); fillSettings(); buildForm(); renderRecs(); fit(); renderSheet();
 if(!hadSaved) fetchConfig().then(j=>{ applyConfig(j); toast('Loaded config.json from server'); }).catch(()=>{});
 </script>
+<!-- Copywrite By liMil 2026 -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTCX6F2J"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-
-<!-- Copywrite By liMil 2026 -->
 </body>
 </html>
